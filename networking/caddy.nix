@@ -4,12 +4,21 @@
 
   services.caddy = {
     enable = true;
-    # package = pkgs.caddy.withPlugins {
-    #   plugins = [
-    #     "github.com/mholt/caddy-ratelimit@latest"
-    #   ];
-    #   hash = "";
-    # };
+    environmentFile = "/var/lib/caddy/cloudflare.env";
+    package = pkgs.caddy.withPlugins {
+      plugins = [
+        "github.com/caddy-dns/cloudflare@v0.2.4"
+      ];
+      hash = "sha256-rpvV/CHi6aqTqJbMtoSDuOUIENkhOdXwbOiXtOkJEmw=";
+    };
+    extraConfig = ''
+      *.deprived.dev {
+        tls {
+          dns cloudflare {env.CF_API_TOKEN}
+        }
+        reverse_proxy * 192.168.50.59:32280
+      }
+    '';
   };
 
   services.caddy.virtualHosts."immich.deprived.dev" = {
