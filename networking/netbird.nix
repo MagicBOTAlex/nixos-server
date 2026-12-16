@@ -25,7 +25,7 @@ in
     useRoutingFeatures = "both";
     clients.default = {
       # 51820 is already bound by a pre-existing WireGuard service on this host.
-      port = 51821;
+      port = 51830;
       interface = "wt0";
       environment = {
         NB_ENABLE_PQ_MLKEM = "true";
