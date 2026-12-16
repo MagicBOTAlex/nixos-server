@@ -76,11 +76,20 @@
     '';
   };
 
-  # services.caddy.virtualHosts."netbird.deprived.dev" = {
-  #   extraConfig = ''
-  #     reverse_proxy * 10.0.0.2:3324
-  #   '';
-  # };
+  # Self-hosted NetBird (high-kube cluster NodePorts: server 30310, dashboard 30311)
+  services.caddy.virtualHosts."netbird.deprived.dev" = {
+    extraConfig = ''
+      @grpc header Content-Type application/grpc*
+      reverse_proxy @grpc h2c://192.168.50.82:30310 {
+        flush_interval -1
+      }
+
+      @backend path /relay* /ws-proxy/* /api/* /oauth2/*
+      reverse_proxy @backend 192.168.50.82:30310
+
+      reverse_proxy /* 192.168.50.82:30311
+    '';
+  };
 
   services.caddy.virtualHosts."seer.deprived.dev" = {
     extraConfig = ''

@@ -32,6 +32,7 @@
 
     ./users.nix
     ./networking/caddy.nix
+    ./networking/netbird.nix
     # ./networking/nginx.nix
     # ./modules/buildCache.nix
     ./modules/github-runner.nix
