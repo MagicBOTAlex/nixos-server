@@ -48,7 +48,7 @@
 
   services.caddy.virtualHosts."webui.deprived.dev" = {
     extraConfig = ''
-      reverse_proxy * 127.0.0.1:3000
+      reverse_proxy * 192.168.50.59:30321
     '';
   };
 
@@ -171,7 +171,7 @@
   };
   services.caddy.virtualHosts."www.akupunktur-herlev.dk" = {
     extraConfig = ''
-      reverse_proxy 127.0.0.1:6642 {
+      reverse_proxy 192.168.50.59:30320 {
          header_up Host {host}
          header_up X-Real-IP {remote_host}
          header_up X-Forwarded-Proto {scheme}
