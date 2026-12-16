@@ -612,19 +612,12 @@
 
   services.caddy.virtualHosts."registry.deprived.dev" = {
     extraConfig = ''
-      # registry.deprived.dev has no public DNS A record yet; use Caddy's
-      # internal CA until DNS points at this host, then remove this line.
-      tls internal
       reverse_proxy * 192.168.50.59:30500
     '';
   };
 
   services.caddy.virtualHosts."grafana.deprived.dev" = {
     extraConfig = ''
-      # DNS currently points at an old host; use internal CA until the
-      # A record for grafana.deprived.dev points at 176.23.63.215, then
-      # remove this line for automatic Let's Encrypt HTTPS.
-      tls internal
       reverse_proxy * 192.168.50.59:30301
     '';
   };
