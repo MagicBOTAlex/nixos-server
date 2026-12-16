@@ -686,4 +686,10 @@
       }
     '';
   };
+
+  services.caddy.virtualHosts."instagram.deprived.dev" = {
+    extraConfig = ''
+      reverse_proxy * 192.168.50.59:30331
+    '';
+  };
 }
