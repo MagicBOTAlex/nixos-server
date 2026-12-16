@@ -52,6 +52,12 @@
     '';
   };
 
+  services.caddy.virtualHosts."slack-control.deprived.dev" = {
+    extraConfig = ''
+      reverse_proxy * 192.168.50.59:8099
+    '';
+  };
+
   # services.caddy.virtualHosts."yaaumma.com" = {
   #   extraConfig = ''
   #     redir https://www.yaaumma.com{uri} permanent
@@ -82,19 +88,25 @@
     '';
   };
 
-  services.caddy.virtualHosts."sonarr.deprived.internal" = {
+  services.caddy.virtualHosts."theoriarr.deprived.internal" = {
     extraConfig = ''
       tls internal
-      reverse_proxy * 192.168.50.59:8989
+      reverse_proxy * 192.168.50.59:6868
     '';
   };
-
-  services.caddy.virtualHosts."radarr.deprived.internal" = {
-    extraConfig = ''
-      tls internal
-      reverse_proxy * 192.168.50.59:7878
-    '';
-  };
+  # services.caddy.virtualHosts."sonarr.deprived.internal" = {
+  #   extraConfig = ''
+  #     tls internal
+  #     reverse_proxy * 192.168.50.59:8989
+  #   '';
+  # };
+  #
+  # services.caddy.virtualHosts."radarr.deprived.internal" = {
+  #   extraConfig = ''
+  #     tls internal
+  #     reverse_proxy * 192.168.50.59:7878
+  #   '';
+  # };
 
   services.caddy.virtualHosts."prowlarr.deprived.internal" = {
     extraConfig = ''
@@ -138,11 +150,11 @@
   #     reverse_proxy * 127.0.0.1:5544
   #   '';
   # };
-  # services.caddy.virtualHosts."oc2.deprived.dev" = {
-  #   extraConfig = ''
-  #     reverse_proxy * 127.0.0.1:5233
-  #   '';
-  # };
+  services.caddy.virtualHosts."oc2.deprived.dev" = {
+    extraConfig = ''
+      reverse_proxy * 192.168.50.59:5233
+    '';
+  };
   services.caddy.virtualHosts."akupunktur-herlev.dk" = {
     extraConfig = ''
       redir https://www.akupunktur-herlev.dk{uri} 301
@@ -189,6 +201,15 @@
       reverse_proxy * 127.0.0.1:5324
     '';
   };
+  # Countr statistics collector (Countr-Electronics/backend-rs). Only /health
+  # and the token-protected /rebuild are exposed; the container publishes on
+  # loopback, so Caddy is the only public edge.
+  services.caddy.virtualHosts."countr.api.deprived.dev" = {
+    extraConfig = ''
+      encode zstd gzip
+      reverse_proxy 127.0.0.1:8080
+    '';
+  };
   services.caddy.virtualHosts."static.deprived.dev" = {
     extraConfig = ''
       reverse_proxy * 192.168.50.82:6233
@@ -203,6 +224,36 @@
   services.caddy.virtualHosts."deprived.dev" = {
     extraConfig = ''
       reverse_proxy * 127.0.0.1:8883
+    '';
+  };
+
+  # Local mirror of voixceleste.cc, served by the "voixceleste" docker container.
+  # Plain HTTP on purpose: the domain only resolves via the local DNS server,
+  # so Caddy can't obtain a public certificate for it.
+  services.caddy.virtualHosts."http://voixceleste.cc" = {
+    extraConfig = ''
+      reverse_proxy 127.0.0.1:8098
+    '';
+  };
+
+  services.caddy.virtualHosts."http://www.voixceleste.cc" = {
+    extraConfig = ''
+      redir http://voixceleste.cc{uri} 301
+    '';
+  };
+
+  # Local mirror of hrtcafe.net, served by the "hrtcafe" docker container.
+  # Plain HTTP on purpose: the domain only resolves via the local DNS server,
+  # so Caddy can't obtain a public certificate for it.
+  services.caddy.virtualHosts."http://hrtcafe.net" = {
+    extraConfig = ''
+      reverse_proxy 127.0.0.1:8099
+    '';
+  };
+
+  services.caddy.virtualHosts."http://www.hrtcafe.net" = {
+    extraConfig = ''
+      redir http://hrtcafe.net{uri} 301
     '';
   };
 
@@ -534,6 +585,21 @@
       # everything else → 127.0.0.1:3322
       reverse_proxy * 127.0.0.1:3322
 
+    '';
+  };
+
+  # EQ rho-bridge, production. Loopback only: the bridge holds the Rho credential
+  # and both bearer tokens, so Caddy is its only public edge.
+  services.caddy.virtualHosts."rho.deprived.dev" = {
+    extraConfig = ''
+      encode gzip
+      reverse_proxy 127.0.0.1:18080
+      log {
+        output file /var/log/caddy/rho-bridge-prod.log {
+          roll_size 10MiB
+          roll_keep 5
+        }
+      }
     '';
   };
 }

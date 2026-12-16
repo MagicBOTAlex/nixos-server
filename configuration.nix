@@ -14,7 +14,7 @@
     # Include the results of the hardware scan.
     ./hardware-configuration.nix
     ./aliases.nix
-    # ./modules/drivers/nvidia.nix
+    ./modules/drivers/nvidia.nix
     ./docker.nix
     # ./modules/k8s.nix
     # ./modules/oscd.nix
@@ -47,6 +47,7 @@
     ./vms/kube-networking.nix
     # ./networking/wireguard-kube.nix
     ./networking/direct_metal_network.nix
+    ./networking/wireguard-eq.nix
 
     ./modules/dns.nix
     # ./networking/hotspot.nix
@@ -54,6 +55,8 @@
 
     # snorre! do not touch. This is for work. wg on port 51100
     ./modules/countr-wg.nix
+    # NAT64 so IPv6-only wg clients can reach the v4 LAN
+    ./modules/nat64.nix
     ./modules/static-serve.nix
 
     # ./modules/de.nix

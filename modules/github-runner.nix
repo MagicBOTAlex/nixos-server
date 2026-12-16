@@ -21,9 +21,11 @@
   services.github-runners = {
     countr-runner-botserver = {
       enable = true;
-      url = "https://github.com/Countr-Electronics";
+      # Repo-scoped so this host's Docker deploy jobs only run here. The org
+      # runner still exists on the other Countr host.
+      url = "https://github.com/Countr-Electronics/backend-rs";
       tokenFile = "/var/lib/github-runner/countr/token";
-      extraLabels = [ "nixos" "production" ];
+      extraLabels = [ "nixos" "production" "botserver" ];
       workDir = "/var/lib/github-runner/countr-runner-work";
       replace = true;
 

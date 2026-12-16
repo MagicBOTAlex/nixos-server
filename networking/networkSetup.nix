@@ -18,6 +18,20 @@
     dhcpV4Config.UseRoutes = true;
   };
 
+  # NixOS containers assign their host-side veth address themselves in the
+  # container's post-start hook (ip addr add 192.168.100.10 ...). systemd's
+  # default 80-container-ve.network also matches ve-* links, gives them a
+  # random /28, and flushes that static address whenever networkd restarts,
+  # which breaks container port forwarding (e.g. static-server on 6233).
+  # Keep container veths unmanaged.
+  systemd.network.networks."10-ve-containers" = {
+    matchConfig = {
+      Kind = "veth";
+      Name = "ve-*";
+    };
+    linkConfig.Unmanaged = true;
+  };
+
   boot.kernel.sysctl = {
     "net.ipv6.conf.all.forwarding" = 1;
     "net.ipv6.conf.default.forwarding" = 1;
