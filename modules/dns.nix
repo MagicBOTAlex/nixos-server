@@ -30,6 +30,8 @@
         "/jelly.deprived.dev/192.168.50.82"
         "/seer.deprived.dev/192.168.50.82"
         "/ha.deprived.dev/192.168.50.82"
+        # Public-style SSH hostname maps to the botmain worker on the LAN
+        "/ssh.deprived.dev/192.168.50.58"
         # Local mirror of hrtcafe.net (matches www. and other subdomains too)
         "/hrtcafe.net/192.168.50.82"
         # Local mirror of voixceleste.cc (matches www. and other subdomains too)
