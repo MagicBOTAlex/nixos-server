@@ -16,7 +16,7 @@
         tls {
           dns cloudflare {env.CF_API_TOKEN}
         }
-        reverse_proxy * 192.168.50.59:32280
+        reverse_proxy * 192.168.50.59:30332
       }
     '';
   };
