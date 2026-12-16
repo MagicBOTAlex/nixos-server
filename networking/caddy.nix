@@ -621,4 +621,52 @@
       reverse_proxy * 192.168.50.59:30301
     '';
   };
+
+  # Authentik identity provider (high-kube cluster NodePort)
+  services.caddy.virtualHosts."auth.deprived.dev" = {
+    extraConfig = ''
+      reverse_proxy * 192.168.50.59:30302
+    '';
+  };
+
+  # high-kube cluster UIs protected by Authentik forward auth
+  services.caddy.virtualHosts."longhorn.deprived.dev" = {
+    extraConfig = ''
+      forward_auth 192.168.50.59:30302 {
+        uri /outpost.goauthentik.io/auth/caddy
+        copy_headers X-Authentik-Username X-Authentik-Groups X-Authentik-Email X-Authentik-Name X-Authentik-Uid X-Authentik-Jwt X-Authentik-Meta-Jwks X-Authentik-Meta-Outpost X-Authentik-Meta-Provider
+      }
+      reverse_proxy * 192.168.50.59:30303
+    '';
+  };
+
+  services.caddy.virtualHosts."hubble.deprived.dev" = {
+    extraConfig = ''
+      forward_auth 192.168.50.59:30302 {
+        uri /outpost.goauthentik.io/auth/caddy
+        copy_headers X-Authentik-Username X-Authentik-Groups X-Authentik-Email X-Authentik-Name X-Authentik-Uid X-Authentik-Jwt X-Authentik-Meta-Jwks X-Authentik-Meta-Outpost X-Authentik-Meta-Provider
+      }
+      reverse_proxy * 192.168.50.59:30304
+    '';
+  };
+
+  services.caddy.virtualHosts."prometheus.deprived.dev" = {
+    extraConfig = ''
+      forward_auth 192.168.50.59:30302 {
+        uri /outpost.goauthentik.io/auth/caddy
+        copy_headers X-Authentik-Username X-Authentik-Groups X-Authentik-Email X-Authentik-Name X-Authentik-Uid X-Authentik-Jwt X-Authentik-Meta-Jwks X-Authentik-Meta-Outpost X-Authentik-Meta-Provider
+      }
+      reverse_proxy * 192.168.50.59:30305
+    '';
+  };
+
+  services.caddy.virtualHosts."alertmanager.deprived.dev" = {
+    extraConfig = ''
+      forward_auth 192.168.50.59:30302 {
+        uri /outpost.goauthentik.io/auth/caddy
+        copy_headers X-Authentik-Username X-Authentik-Groups X-Authentik-Email X-Authentik-Name X-Authentik-Uid X-Authentik-Jwt X-Authentik-Meta-Jwks X-Authentik-Meta-Outpost X-Authentik-Meta-Provider
+      }
+      reverse_proxy * 192.168.50.59:30306
+    '';
+  };
 }
