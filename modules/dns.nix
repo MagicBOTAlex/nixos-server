@@ -34,12 +34,42 @@
         "/hrtcafe.net/192.168.50.82"
         # Local mirror of voixceleste.cc (matches www. and other subdomains too)
         "/voixceleste.cc/192.168.50.82"
+        # Send all LAN *.deprived.dev lookups directly to the local Caddy edge
+        # (botserver) instead of hairpinning through the router's public IP.
+        # New wildcard Caddy->Traefik apps work automatically.
+        "/deprived.dev/192.168.50.82"
       ];
 
-      # Upstream DNS servers for internet queries
+      # Upstream DNS servers for internet queries. More-specific server entries
+      # below override the broad /deprived.dev/ local address wildcard for
+      # hostnames that intentionally point at other servers or Cloudflare proxy.
       server = [
         "1.1.1.1"
         "1.0.0.1"
+
+        # Explicit non-local / proxied hostnames and wildcard subzones
+        "/argocd.deprived.dev/1.1.1.1"
+        "/ceph.deprived.dev/1.1.1.1"
+        "/clash.deprived.dev/1.1.1.1"
+        "/dev.deprived.dev/1.1.1.1"
+        "/git.deprived.dev/1.1.1.1"
+        "/gtnh.deprived.dev/1.1.1.1"
+        "/k8s-test.deprived.dev/1.1.1.1"
+        "/mc.deprived.dev/1.1.1.1"
+        "/netbird.deprived.dev/1.1.1.1"
+        "/os.dws.deprived.dev/1.1.1.1"
+        "/plane.deprived.dev/1.1.1.1"
+        "/slack-control.deprived.dev/1.1.1.1"
+        "/ssnorre.deprived.dev/1.1.1.1"
+        "/traefik.deprived.dev/1.1.1.1"
+        "/vault.deprived.dev/1.1.1.1"
+        "/zcol.deprived.dev/1.1.1.1"
+        "/zcollection.deprived.dev/1.1.1.1"
+        "/zhenlink.deprived.dev/1.1.1.1"
+        "/_dmarc.deprived.dev/1.1.1.1"
+        "/purelymail1._domainkey.deprived.dev/1.1.1.1"
+        "/purelymail2._domainkey.deprived.dev/1.1.1.1"
+        "/purelymail3._domainkey.deprived.dev/1.1.1.1"
       ];
     };
   };
