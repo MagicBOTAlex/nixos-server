@@ -49,12 +49,5 @@
       networking.firewall.allowedTCPPortRanges = [
         { from = 10000; to = 10099; }
       ];
-
-      fileSystems."/var/lib/longhorn" = {
-        device = "/downloads/longhorn.img";
-        fsType = "ext4";
-        options = [ "loop" "defaults" "noatime" "nofail" "x-systemd.device-timeout=10s" ];
-        depends = [ "/downloads" ];
-      };
     };
 }
