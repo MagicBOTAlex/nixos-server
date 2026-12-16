@@ -22,6 +22,7 @@
       { programs.nix-index-database.comma.enable = true; }
 
       self.modules.nixos.high-kube
+      self.modules.nixos.high-kube-longhorn
       self.modules.nixos.thermal
     ];
   };
