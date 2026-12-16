@@ -602,4 +602,20 @@
       }
     '';
   };
+
+  # high-kube cluster services (Kubernetes NodePorts on kube-metal)
+  services.caddy.virtualHosts."gitea.deprived.dev" = {
+    extraConfig = ''
+      reverse_proxy * 192.168.50.59:30300
+    '';
+  };
+
+  services.caddy.virtualHosts."registry.deprived.dev" = {
+    extraConfig = ''
+      # registry.deprived.dev has no public DNS A record yet; use Caddy's
+      # internal CA until DNS points at this host, then remove this line.
+      tls internal
+      reverse_proxy * 192.168.50.59:30500
+    '';
+  };
 }

@@ -80,11 +80,11 @@ in
     '';
   };
 
-  # Lab registry on botmain (plain HTTP, LAN only) for future custom images.
-  environment.etc."high-kube-containerd/certs.d/192.168.50.58:5000/hosts.toml".text = ''
-    server = "http://192.168.50.58:5000"
+  # High-kube in-cluster registry (NodePort on kube-metal, plain HTTP on LAN).
+  environment.etc."high-kube-containerd/certs.d/192.168.50.59:30500/hosts.toml".text = ''
+    server = "http://192.168.50.59:30500"
 
-    [host."http://192.168.50.58:5000"]
+    [host."http://192.168.50.59:30500"]
       capabilities = ["pull", "resolve", "push"]
       skip_verify = true
   '';
