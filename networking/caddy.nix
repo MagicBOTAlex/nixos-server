@@ -808,6 +808,8 @@
   # Docker/containerd clients use Harbor's own auth (OIDC users, robot accounts).
   services.caddy.virtualHosts."harbor.deprived.dev" = {
     extraConfig = ''
+      # Browser sign-in goes straight to Authentik OIDC (local admin: API only).
+      redir /account/sign-in* /c/oidc/login 302
       request_body {
         max_size 0
       }
