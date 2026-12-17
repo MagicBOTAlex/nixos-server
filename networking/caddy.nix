@@ -785,7 +785,7 @@
     '';
   };
 
-  services.caddy.virtualHosts."traefik.deprived.dev" = {
+  services.caddy.virtualHosts."traefik-ui.deprived.dev" = {
     extraConfig = ''
       forward_auth 192.168.50.59:30302 {
         uri /outpost.goauthentik.io/auth/caddy
