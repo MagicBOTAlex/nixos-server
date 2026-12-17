@@ -810,6 +810,23 @@
     '';
   };
 
+  # Harbor registry (cluster harbor namespace, NodePort 30510). No forward-auth:
+  # Docker/containerd clients use Harbor's own auth (OIDC users, robot accounts).
+  services.caddy.virtualHosts."harbor.deprived.dev" = {
+    extraConfig = ''
+      request_body {
+        max_size 0
+      }
+      reverse_proxy * 192.168.50.59:30510 {
+        flush_interval -1
+        transport http {
+          read_timeout 30m
+          write_timeout 30m
+        }
+      }
+    '';
+  };
+
   services.caddy.virtualHosts."instagram.deprived.dev" = {
     extraConfig = ''
       reverse_proxy * 192.168.50.59:30331
