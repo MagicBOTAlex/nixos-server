@@ -688,10 +688,25 @@
     '';
   };
 
+  # STT web UI is protected by Authentik forward-auth. API and WebSocket paths
+  # stay directly reachable for non-browser clients (Vocalinux, Open WebUI,
+  # scripts) and remain protected by the STT Bearer token.
   services.caddy.virtualHosts."stt.deprived.dev" = {
     extraConfig = ''
-      reverse_proxy * 192.168.50.59:30330 {
-        flush_interval -1
+      @stt_api path /asr /asr/* /v1/* /health /ping
+      handle @stt_api {
+        reverse_proxy * 192.168.50.59:30330 {
+          flush_interval -1
+        }
+      }
+      handle {
+        forward_auth 192.168.50.59:30302 {
+          uri /outpost.goauthentik.io/auth/caddy
+          copy_headers X-Authentik-Username X-Authentik-Groups X-Authentik-Email X-Authentik-Name X-Authentik-Uid X-Authentik-Jwt X-Authentik-Meta-Jwks X-Authentik-Meta-Outpost X-Authentik-Meta-Provider
+        }
+        reverse_proxy * 192.168.50.59:30330 {
+          flush_interval -1
+        }
       }
     '';
   };
