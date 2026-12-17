@@ -750,6 +750,66 @@
     '';
   };
 
+  # ---- Cluster admin tools (cluster-infra deploy/bare-metal/*) ----
+  # Flux Web UI: does its own Authentik OIDC login.
+  services.caddy.virtualHosts."flux.deprived.dev" = {
+    extraConfig = ''
+      reverse_proxy * 192.168.50.59:30360 {
+        flush_interval -1
+      }
+    '';
+  };
+
+  # Headlamp: Authentik forward-auth, then SA token login.
+  services.caddy.virtualHosts."headlamp.deprived.dev" = {
+    extraConfig = ''
+      forward_auth 192.168.50.59:30302 {
+        uri /outpost.goauthentik.io/auth/caddy
+        copy_headers X-Authentik-Username X-Authentik-Groups X-Authentik-Email X-Authentik-Name X-Authentik-Uid
+      }
+      reverse_proxy * 192.168.50.59:30363 {
+        flush_interval -1
+      }
+    '';
+  };
+
+  services.caddy.virtualHosts."uptime.deprived.dev" = {
+    extraConfig = ''
+      forward_auth 192.168.50.59:30302 {
+        uri /outpost.goauthentik.io/auth/caddy
+        copy_headers X-Authentik-Username X-Authentik-Groups X-Authentik-Email X-Authentik-Name X-Authentik-Uid
+      }
+      reverse_proxy * 192.168.50.59:30362 {
+        flush_interval -1
+      }
+    '';
+  };
+
+  services.caddy.virtualHosts."traefik.deprived.dev" = {
+    extraConfig = ''
+      forward_auth 192.168.50.59:30302 {
+        uri /outpost.goauthentik.io/auth/caddy
+        copy_headers X-Authentik-Username X-Authentik-Groups X-Authentik-Email X-Authentik-Name X-Authentik-Uid
+      }
+      reverse_proxy * 192.168.50.59:30361 {
+        flush_interval -1
+      }
+    '';
+  };
+
+  # Homarr: forward-auth gate + Homarr's own Authentik OIDC login.
+  services.caddy.virtualHosts."home.deprived.dev" = {
+    extraConfig = ''
+      forward_auth 192.168.50.59:30302 {
+        uri /outpost.goauthentik.io/auth/caddy
+        copy_headers X-Authentik-Username X-Authentik-Groups X-Authentik-Email X-Authentik-Name X-Authentik-Uid
+      }
+      reverse_proxy * 192.168.50.59:30364 {
+        flush_interval -1
+      }
+    '';
+  };
+
   services.caddy.virtualHosts."instagram.deprived.dev" = {
     extraConfig = ''
       reverse_proxy * 192.168.50.59:30331
