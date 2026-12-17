@@ -245,12 +245,13 @@
     '';
   };
 
-  # Local mirror of voixceleste.cc, served by the "voixceleste" docker container.
+  # Local mirror of voixceleste.cc, served by the cluster "hrt" namespace
+  # (hrt-sites NodePort 30350 on kube-metal; nginx selects the site by Host).
   # Plain HTTP on purpose: the domain only resolves via the local DNS server,
   # so Caddy can't obtain a public certificate for it.
   services.caddy.virtualHosts."http://voixceleste.cc" = {
     extraConfig = ''
-      reverse_proxy 127.0.0.1:8098
+      reverse_proxy 192.168.50.59:30350
     '';
   };
 
@@ -260,12 +261,46 @@
     '';
   };
 
-  # Local mirror of hrtcafe.net, served by the "hrtcafe" docker container.
+  # Local mirror of hrtcafe.net, served by the cluster "hrt" namespace
+  # (hrt-sites NodePort 30350 on kube-metal; nginx selects the site by Host).
   # Plain HTTP on purpose: the domain only resolves via the local DNS server,
   # so Caddy can't obtain a public certificate for it.
   services.caddy.virtualHosts."http://hrtcafe.net" = {
     extraConfig = ''
-      reverse_proxy 127.0.0.1:8099
+      reverse_proxy 192.168.50.59:30350
+    '';
+  };
+
+  # Public HRT mirrors + landing page, all behind Authentik forward-auth
+  # (one Authentik proxy provider per host, attached to the embedded outpost).
+  # Served by the cluster "hrt" namespace; nginx selects the site by Host.
+  services.caddy.virtualHosts."hrt.deprived.dev" = {
+    extraConfig = ''
+      forward_auth 192.168.50.59:30302 {
+        uri /outpost.goauthentik.io/auth/caddy
+        copy_headers X-Authentik-Username X-Authentik-Groups X-Authentik-Email X-Authentik-Name X-Authentik-Uid
+      }
+      reverse_proxy * 192.168.50.59:30350
+    '';
+  };
+
+  services.caddy.virtualHosts."hrt.cafe.deprived.dev" = {
+    extraConfig = ''
+      forward_auth 192.168.50.59:30302 {
+        uri /outpost.goauthentik.io/auth/caddy
+        copy_headers X-Authentik-Username X-Authentik-Groups X-Authentik-Email X-Authentik-Name X-Authentik-Uid
+      }
+      reverse_proxy * 192.168.50.59:30350
+    '';
+  };
+
+  services.caddy.virtualHosts."hrt.voix.deprived.dev" = {
+    extraConfig = ''
+      forward_auth 192.168.50.59:30302 {
+        uri /outpost.goauthentik.io/auth/caddy
+        copy_headers X-Authentik-Username X-Authentik-Groups X-Authentik-Email X-Authentik-Name X-Authentik-Uid
+      }
+      reverse_proxy * 192.168.50.59:30350
     '';
   };
 
