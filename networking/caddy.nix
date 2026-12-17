@@ -571,9 +571,13 @@
   # };
 
   # ZCollection: built and served in the cluster (hrt/zcol) behind an Anubis
-  # bot-challenge sidecar (NodePort 30351). Public, no Authentik.
+  # bot-challenge sidecar (NodePort 30351), and behind Authentik forward-auth.
   services.caddy.virtualHosts."zcol.deprived.dev" = {
     extraConfig = ''
+      forward_auth 192.168.50.59:30302 {
+        uri /outpost.goauthentik.io/auth/caddy
+        copy_headers X-Authentik-Username X-Authentik-Groups X-Authentik-Email X-Authentik-Name X-Authentik-Uid
+      }
       reverse_proxy * 192.168.50.59:30351 {
         header_up X-Real-IP {remote_host}
       }
