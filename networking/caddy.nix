@@ -693,7 +693,7 @@
   # scripts) and remain protected by the STT Bearer token.
   services.caddy.virtualHosts."stt.deprived.dev" = {
     extraConfig = ''
-      @stt_api path /asr /asr/* /v1/* /health /ping
+      @stt_api path /asr /asr/* /v1/audio/transcriptions /v1/realtime /v1/realtime/* /v1/listen /v1/listen/* /health /ping
       handle @stt_api {
         reverse_proxy * 192.168.50.59:30330 {
           flush_interval -1
