@@ -570,11 +570,15 @@
   #   '';
   # };
 
-  # services.caddy.virtualHosts."zcol.deprived.dev" = {
-  #   extraConfig = ''
-  #     reverse_proxy * 127.0.0.1:7577
-  #   '';
-  # };
+  # ZCollection: built and served in the cluster (hrt/zcol) behind an Anubis
+  # bot-challenge sidecar (NodePort 30351). Public, no Authentik.
+  services.caddy.virtualHosts."zcol.deprived.dev" = {
+    extraConfig = ''
+      reverse_proxy * 192.168.50.59:30351 {
+        header_up X-Real-IP {remote_host}
+      }
+    '';
+  };
 
   # services.caddy.virtualHosts."zcollection.deprived.dev" = {
   #   extraConfig = ''
