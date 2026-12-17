@@ -794,12 +794,22 @@
   # Homarr: forward-auth gate + Homarr's own Authentik OIDC login.
   services.caddy.virtualHosts."home.deprived.dev" = {
     extraConfig = ''
-      forward_auth 192.168.50.59:30302 {
-        uri /outpost.goauthentik.io/auth/caddy
-        copy_headers X-Authentik-Username X-Authentik-Groups X-Authentik-Email X-Authentik-Name X-Authentik-Uid
+      # API/MCP clients authenticate with a Homarr API key (validated by Homarr);
+      # everything else goes through the Authentik forward-auth gate.
+      @homarr_apikey header ApiKey *
+      handle @homarr_apikey {
+        reverse_proxy * 192.168.50.59:30364 {
+          flush_interval -1
+        }
       }
-      reverse_proxy * 192.168.50.59:30364 {
-        flush_interval -1
+      handle {
+        forward_auth 192.168.50.59:30302 {
+          uri /outpost.goauthentik.io/auth/caddy
+          copy_headers X-Authentik-Username X-Authentik-Groups X-Authentik-Email X-Authentik-Name X-Authentik-Uid
+        }
+        reverse_proxy * 192.168.50.59:30364 {
+          flush_interval -1
+        }
       }
     '';
   };
