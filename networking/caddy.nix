@@ -667,12 +667,6 @@
     '';
   };
 
-  services.caddy.virtualHosts."registry.deprived.dev" = {
-    extraConfig = ''
-      reverse_proxy * 192.168.50.59:30500
-    '';
-  };
-
   services.caddy.virtualHosts."grafana.deprived.dev" = {
     extraConfig = ''
       reverse_proxy * 192.168.50.59:30301
